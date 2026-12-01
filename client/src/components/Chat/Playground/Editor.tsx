@@ -24,7 +24,7 @@ export default function Editor({ draft, saving, reason, onChange, onSave, onCanc
   return (
     <section
       role="form"
-      aria-label={localize('com_ui_playground_insert')}
+      aria-label={localize('com_ui_playground_add')}
       className="border-border-medium bg-surface-primary my-2 flex w-full flex-col gap-2 rounded-2xl border p-3"
     >
       <span id={roleId} className="sr-only">
@@ -37,8 +37,8 @@ export default function Editor({ draft, saving, reason, onChange, onSave, onCanc
           value={draft.role}
           disabled={saving}
           options={[
-            { value: 'user', label: localize('com_ui_user') },
             { value: 'assistant', label: localize('com_ui_assistant') },
+            { value: 'user', label: localize('com_ui_user') },
           ]}
           onChange={(role) => {
             if (role === 'user' || role === 'assistant') onChange({ ...draft, role });
@@ -77,11 +77,11 @@ export default function Editor({ draft, saving, reason, onChange, onSave, onCanc
         </Alert>
       )}
       <div className="flex items-center justify-end gap-2">
-        <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={onCancel}>
+        <Button type="button" size="sm" variant="outline" disabled={saving} onClick={onCancel}>
           {localize('com_ui_cancel')}
         </Button>
         <Button type="button" size="sm" variant="submit" disabled={disabled} onClick={onSave}>
-          {saving ? localize('com_ui_saving') : localize('com_ui_insert')}
+          {saving ? localize('com_ui_saving') : localize('com_ui_save')}
         </Button>
       </div>
     </section>
