@@ -99,6 +99,7 @@ interface Sent {
     agent_id: string;
     clientRequestId: string;
     conversationId?: string;
+    newConversationId?: string;
     parentMessageId?: string;
     agentTrigger?: { detail?: Told };
     agentEvent?: { detail?: Told };
@@ -539,10 +540,18 @@ describe('the first burst of a grouped conversation', () => {
     close();
     await ended();
 
-    // The start alone, then the two later events gathered into one turn that continues it.
+    // The requests run on separate lanes. This harness omits the production resolver that
+    // holds a continuation until the starting turn has written a reply.
     expect(sent).toHaveLength(2);
-    expect(carried(sent[0])).toEqual(['review at 1']);
-    expect(carried(sent[1])).toEqual(['comment at 2', 'note at 3']);
+    const start = sent.find(({ body }) => body.agentTrigger != null);
+    const continuation = sent.find(({ body }) => body.agentEvent != null);
+    if (start == null || continuation == null)
+      throw new Error('expected a start and a continuation');
+    const [claim] = await mongoose.models.AgentEventWatch.find({}).lean<Watch[]>();
+    expect(start.body.newConversationId).toBe(claim.conversationId);
+    expect(continuation.body.conversationId).toBe(claim.conversationId);
+    expect(carried(start)).toEqual(['review at 1']);
+    expect(carried(continuation)).toEqual(['comment at 2', 'note at 3']);
   });
 });
 
