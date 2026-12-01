@@ -79,6 +79,7 @@ import useAttachTarget from '~/hooks/Input/useAttachTarget';
 import { handedComposerFilesFamily } from '~/store/handoff';
 import { chatDirectionAtom } from '~/store/chatDirection';
 import { sessionWorkspaceSlot } from '../Session/state';
+import { activePlayground } from '../Playground/state';
 import ProjectLandingChip from '../ProjectLandingChip';
 import useHasAccess from '~/hooks/Roles/useHasAccess';
 import useDictation from '~/hooks/Input/useDictation';
@@ -260,7 +261,9 @@ const ChatForm = memo(function ChatForm({
    */
   const quotesEnabled = useMemo(() => !isAssistantsEndpoint(endpoint), [endpoint]);
 
-  const disableInputs = !!requiresKey;
+  const playgroundId = useAtomValue(activePlayground);
+  const playground = !!conversationId && conversationId === playgroundId;
+  const disableInputs = !!requiresKey || playground;
 
   /** Skipped on touchscreens so a tap does not raise the keyboard. */
   const focusTextArea = useCallback(() => {
@@ -566,12 +569,13 @@ const ChatForm = memo(function ChatForm({
    * than start a turn the paused run would drop. */
   const dictationAsk = useCallback<TAskFunction>(
     (props) => {
+      if (playground) return;
       if (dictationAnswerModeActive && submitAnswerText(props.text)) {
         return;
       }
       return submitMessage({ text: props.text });
     },
-    [dictationAnswerModeActive, submitAnswerText, submitMessage],
+    [dictationAnswerModeActive, submitAnswerText, submitMessage, playground],
   );
   const dictation = useDictation({
     ask: dictationAsk,
@@ -710,7 +714,7 @@ const ChatForm = memo(function ChatForm({
    *  for typed, dictated, and shortcut-bound submissions. */
   const submitComposerText = useCallback(
     (data: { text: string }): false | void =>
-      !target.ready || routePending
+      playground || !target.ready || routePending
         ? false
         : submitFromComposer(
             {
@@ -727,7 +731,7 @@ const ChatForm = memo(function ChatForm({
             },
             data,
           ),
-    [answerMode, steering, submitMessage, methods, index, target.ready, routePending],
+    [answerMode, steering, submitMessage, methods, index, target.ready, routePending, playground],
   );
 
   return (
